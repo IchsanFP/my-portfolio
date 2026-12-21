@@ -10,9 +10,10 @@ import { MUTED } from "./paths"
 
 const W = 528
 const H = 672
+/** The shorter page used on small screens, where it sits under the section title: the tallest drawing still fits. */
+const SHORT_H = 512
 /** The drawing area of the page, under its handwritten title: drawings are centred in it. */
 const AREA_TOP = 80
-const AREA_BOTTOM = H - 16
 
 const HAND_FONT = '600 24px "Caveat"'
 
@@ -40,32 +41,36 @@ function useHandFont() {
 }
 
 /** Moves a drawing up or down so it sits in the middle of the page, whatever its own layout. */
-function Centred({ children }: { children: ReactNode }) {
+function Centred({ bottom, children }: { bottom: number; children: ReactNode }) {
     const group = useRef<SVGGElement>(null)
     useLayoutEffect(() => {
         const g = group.current
         if (!g) return
         const box = g.getBBox()
         if (!box.height) return
-        const dy = (AREA_TOP + AREA_BOTTOM) / 2 - (box.y + box.height / 2)
+        const dy = (AREA_TOP + bottom) / 2 - (box.y + box.height / 2)
         g.setAttribute("transform", `translate(0 ${Math.round(dy)})`)
-    }, [])
+    }, [bottom])
     return <g ref={group}>{children}</g>
 }
 
-/** One sketchbook page: paper, spiral binding, handwritten page title and the section's drawing. */
-export default function SketchPage({ id }: { id: string }) {
+/**
+ * One sketchbook page: paper, spiral binding, handwritten page title and the section's drawing.
+ * `short` trims the empty paper above and below the drawing (small screens).
+ */
+export default function SketchPage({ id, short = false }: { id: string; short?: boolean }) {
     const fontReady = useHandFont()
     const page = drawings[id]
     if (!page) return null
     const number = String(sections.findIndex((s) => s.id === id) + 1).padStart(2, "0")
     const { Drawing } = page
+    const h = short ? SHORT_H : H
 
     return (
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" className="h-full w-full overflow-visible font-hand">
+        <svg viewBox={`0 0 ${W} ${h}`} preserveAspectRatio="xMidYMid meet" className="h-full w-full overflow-visible font-hand">
             {/* the page: squared paper with a spiral binding */}
-            <rect x="0.5" y="14.5" width={W - 1} height={H - 16} rx="6" fill="#11110f" stroke="#34342f" />
-            <rect x="1" y="15" width={W - 2} height={H - 17} rx="6" fill="url(#sk-grid)" />
+            <rect x="0.5" y="14.5" width={W - 1} height={h - 16} rx="6" fill="#11110f" stroke="#34342f" />
+            <rect x="1" y="15" width={W - 2} height={h - 17} rx="6" fill="url(#sk-grid)" />
             <g fill="none" stroke="#6a6a64" strokeWidth="2">
                 {Array.from({ length: 12 }, (_, i) => (
                     <ellipse key={i} cx={40 + i * 40} cy="16" rx="5" ry="11" />
@@ -76,7 +81,7 @@ export default function SketchPage({ id }: { id: string }) {
             </text>
 
             {fontReady && (
-                <Centred>
+                <Centred bottom={h - 16}>
                     <Drawing />
                 </Centred>
             )}

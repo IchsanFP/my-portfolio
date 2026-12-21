@@ -31,21 +31,23 @@ export default function Section({ id, title, children, side }: Props) {
             className="relative grid min-h-screen gap-14 px-6 py-28 md:px-12 lg:grid-cols-[minmax(0,1fr)_40vw_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-0 lg:px-14 lg:py-24 xl:px-20"
         >
             <div className="lg:col-start-1 lg:row-start-1">
-                <header className="mb-10 md:mb-14">
-                    <p className="mb-3 font-mono text-xs text-muted">
-                        <span className="text-accent">{String(index + 1).padStart(2, "0")}</span> / {sections[index]?.label}
-                    </p>
-                    <h2 id={headingId} className="font-wide text-4xl font-extrabold uppercase leading-none tracking-tight md:text-5xl xl:text-6xl">
-                        <WordsReveal text={title} delay={0.3} />
-                    </h2>
-                </header>
+                {/* below lg the sketch follows the title (beside it on tablets), as the middle column does on large screens */}
+                <div className="mb-10 md:mb-14 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-center md:gap-10 lg:block">
+                    <header>
+                        <p className="mb-3 font-mono text-xs text-muted">
+                            <span className="text-accent">{String(index + 1).padStart(2, "0")}</span> / {sections[index]?.label}
+                        </p>
+                        <h2 id={headingId} className="font-wide text-4xl font-extrabold uppercase leading-none tracking-tight md:text-5xl xl:text-6xl">
+                            <WordsReveal text={title} delay={0.3} />
+                        </h2>
+                    </header>
+                    <MobileSketch id={id} />
+                </div>
 
                 {children}
             </div>
 
             {side && <div className="lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:pt-24">{side}</div>}
-
-            <MobileSketch id={id} />
 
             {next && (
                 <PageLink

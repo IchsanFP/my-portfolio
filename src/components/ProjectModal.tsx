@@ -28,36 +28,66 @@ function ProjectMedia({ project }: { project: Project }) {
         else v.pause()
     }
 
+    // a desktop recording is small on a phone: full screen (turned sideways) makes it readable.
+    // iPhone Safari has no Fullscreen API on elements, only its own video player.
+    const fullScreen = () => {
+        const v = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
+        if (!v) return
+        if (typeof v.requestFullscreen === "function") {
+            v.requestFullscreen()
+                .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.("landscape"))
+                .catch(() => {})
+        } else v.webkitEnterFullscreen?.()
+    }
+
+    const barButton = "font-mono text-[10px] text-muted transition-colors hover:text-accent"
+
     return (
         <BrowserFrame
             url={project.liveUrl}
             action={
                 showVideo && (
-                    <button
-                        type="button"
-                        onClick={toggle}
-                        aria-label={paused ? "Play the recording" : "Pause the recording"}
-                        className="font-mono text-[10px] text-muted transition-colors hover:text-accent"
-                    >
-                        {paused ? "Play" : "Pause"}
-                    </button>
+                    <>
+                        <button
+                            type="button"
+                            onClick={toggle}
+                            aria-label={paused ? "Play the recording" : "Pause the recording"}
+                            className={barButton}
+                        >
+                            {paused ? "Play" : "Pause"}
+                        </button>
+                        <button type="button" onClick={fullScreen} aria-label="Watch the recording full screen" className={barButton}>
+                            Full screen
+                        </button>
+                    </>
                 )
             }
         >
             {showVideo ? (
-                <video
-                    ref={video}
-                    src={project.video}
-                    poster={project.image}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    onPlay={() => setPaused(false)}
-                    onPause={() => setPaused(true)}
-                    aria-label={`Screen recording of ${project.title}`}
-                    className={media}
-                />
+                <span className="relative block">
+                    <video
+                        ref={video}
+                        src={project.video}
+                        poster={project.image}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        onPlay={() => setPaused(false)}
+                        onPause={() => setPaused(true)}
+                        aria-label={`Screen recording of ${project.title}`}
+                        className={media}
+                    />
+                    {/* phones: the whole recording is the button (the bar's own one is tiny there) */}
+                    <button
+                        type="button"
+                        onClick={fullScreen}
+                        aria-label="Watch the recording full screen"
+                        className="absolute inset-0 flex items-end justify-end p-2.5 md:hidden"
+                    >
+                        <span className="rounded-full bg-ink/80 px-2.5 py-1 font-mono text-[10px] text-paper">Tap to watch full screen</span>
+                    </button>
+                </span>
             ) : (
                 <img src={project.image} alt={`Screenshot of ${project.title}`} className={media} />
             )}
@@ -123,7 +153,7 @@ export default function ProjectModal({ project, onClose }: Props) {
                             <ProjectMedia project={project} />
 
                             <p className="mt-8 font-mono text-xs text-accent">{project.context}</p>
-                            <h3 id="project-title" className="mt-2 font-wide text-3xl font-extrabold uppercase md:text-4xl">
+                            <h3 id="project-title" className="mt-2 break-words font-wide text-[1.625rem] font-extrabold uppercase leading-tight md:text-4xl">
                                 {project.title}
                             </h3>
                             <p className="mt-4 text-lg leading-relaxed text-paper/80">{project.description}</p>

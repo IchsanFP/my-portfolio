@@ -62,9 +62,11 @@ export default function Projects() {
                 </div>
             }
         >
-            <ol className="border-b border-line">
+            {/* phones and large screens: a list (with a small screenshot on phones); tablets: cards, below */}
+            <ol className="border-b border-line md:hidden lg:block">
                 {projects.map((p, i) => {
                     const active = p === previewed
+                    const number = String(i + 1).padStart(2, "0")
                     return (
                         <li key={p.title} className="border-t border-line">
                             <Reveal delay={Math.min(i, 3) * 0.05}>
@@ -73,20 +75,24 @@ export default function Projects() {
                                     onClick={() => setSelected(p)}
                                     onMouseEnter={() => setPreviewed(p)}
                                     onFocus={() => setPreviewed(p)}
-                                    className="group grid w-full grid-cols-[2rem_1fr_auto] items-center gap-3 py-4 text-left"
+                                    className="group grid w-full grid-cols-[7.25rem_1fr_auto] items-center gap-3.5 py-4 text-left lg:grid-cols-[2rem_1fr_auto] lg:gap-3"
                                 >
-                                    <span className={`font-mono text-xs ${active ? "text-accent" : "text-muted"}`}>{String(i + 1).padStart(2, "0")}</span>
-                                    <span>
+                                    <span className="lg:hidden">
+                                        <BrowserFrame small>
+                                            <img src={p.image} alt="" loading="lazy" className="block aspect-[16/10] w-full object-cover object-top" />
+                                        </BrowserFrame>
+                                    </span>
+                                    <span className={`hidden font-mono text-xs lg:block ${active ? "text-accent" : "text-muted"}`}>{number}</span>
+                                    <span className="min-w-0">
+                                        <span className="mb-1 block font-mono text-[11px] text-muted lg:hidden">{number}</span>
                                         <span
-                                            className={`block text-xl font-bold transition-colors group-hover:text-accent xl:text-2xl ${active ? "lg:text-accent" : ""}`}
+                                            className={`block text-lg font-bold leading-tight transition-colors group-hover:text-accent lg:text-xl xl:text-2xl ${active ? "lg:text-accent" : ""}`}
                                         >
                                             {p.title}
                                         </span>
                                         <span className="mt-1 block font-mono text-[11px] text-muted">{p.context}</span>
-                                        {/* on large screens the summary lives in the preview column */}
-                                        <span className="mt-1 block text-sm text-paper/70 lg:hidden">{p.summary}</span>
                                     </span>
-                                    <span aria-hidden="true" className="text-xl transition-transform group-hover:translate-x-1 group-hover:text-accent">
+                                    <span aria-hidden="true" className="text-lg transition-transform group-hover:translate-x-1 group-hover:text-accent lg:text-xl">
                                         →
                                     </span>
                                 </button>
@@ -95,6 +101,30 @@ export default function Projects() {
                     )
                 })}
             </ol>
+
+            <ul className="hidden grid-cols-2 gap-x-6 gap-y-12 md:grid lg:hidden">
+                {projects.map((p, i) => (
+                    <li key={p.title}>
+                        <Reveal delay={Math.min(i, 3) * 0.05}>
+                            <button type="button" onClick={() => setSelected(p)} className="group block w-full text-left">
+                                <BrowserFrame url={p.liveUrl}>
+                                    <img src={p.image} alt="" loading="lazy" className="block aspect-[16/10] w-full object-cover object-top" />
+                                </BrowserFrame>
+                                <span className="mt-4 block font-mono text-[11px] text-accent">
+                                    {String(i + 1).padStart(2, "0")} · {p.context}
+                                </span>
+                                <span className="mt-1 flex items-center justify-between gap-3">
+                                    <span className="text-xl font-bold transition-colors group-hover:text-accent">{p.title}</span>
+                                    <span aria-hidden="true" className="text-xl transition-transform group-hover:translate-x-1 group-hover:text-accent">
+                                        →
+                                    </span>
+                                </span>
+                                <span className="mt-1.5 block text-sm leading-relaxed text-paper/70">{p.summary}</span>
+                            </button>
+                        </Reveal>
+                    </li>
+                ))}
+            </ul>
 
             <ProjectModal project={selected} onClose={close} />
         </Section>
