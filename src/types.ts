@@ -21,10 +21,10 @@ export type Project = {
     description: string
     image: string
     stack: Skill[]
-    /** Source code link, omit when private / not available. */
-    repoUrl?: string
     /** Live demo link, omit when not deployed. */
     liveUrl?: string
+    /** Short looping screen recording (MP4) shown in the detail panel instead of the image. */
+    video?: string
 }
 
 /** One position held at a place (a job, an internship or a degree). */

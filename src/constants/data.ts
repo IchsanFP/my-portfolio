@@ -12,7 +12,8 @@ import GitHub from "../assets/icon/github-color.svg"
 import Git from "../assets/icon/git-color.svg"
 import TypeScript from "../assets/icon/typescript-color.svg"
 import NextJS from "../assets/icon/nextdotjs-color.svg"
-import Project3 from "../assets/img/projectCreated/P3.png"
+import SqDiagramLearn from "../assets/img/projectCreated/sqdiagramlearn.webp"
+import SqDiagramLearnVideo from "../assets/video/sqdiagramlearn.mp4"
 import Project4 from "../assets/img/projectCreated/P4.png"
 import Project5 from "../assets/img/projectCreated/P5.png"
 import Project6 from "../assets/img/projectCreated/P6.png"
@@ -117,13 +118,14 @@ export const workSteps: { title: string; text: string }[] = [
 
 export const projects: Project[] = [
     {
-        title: "seqDiagramLearn",
+        title: "sqDiagramLearn",
         context: "Solo · Undergraduate thesis",
-        summary: "My thesis: a website for learning sequence diagrams through material, case studies and quizzes.",
+        summary: "Type PlantUML or Mermaid code and the sequence diagram draws itself, with lessons and case studies to practise on.",
         description:
-            "Built for my undergraduate thesis at Telkom University. A learning website about sequence diagrams that takes students from the theory to case-study examples, then lets them check their understanding with quizzes and practise drawing diagrams. Designed and built on my own.",
-        image: Project3,
-        stack: [skill.react, skill.tailwind],
+            "Started as my undergraduate thesis at Telkom University, and since reworked. You write PlantUML or Mermaid code and a correct UML sequence diagram is drawn as you type, ready to download as PNG or SVG. Nine short chapters with quick checks teach the basics, and case-study exercises put the question next to the editor, with a worked answer to compare against. Designed and built on my own.",
+        image: SqDiagramLearn,
+        video: SqDiagramLearnVideo,
+        stack: [skill.next, skill.ts, skill.tailwind],
         liveUrl: "https://sq-diagram-learn.vercel.app/",
     },
     {

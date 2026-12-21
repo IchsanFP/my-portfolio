@@ -1,12 +1,68 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import type { Project } from "../types"
 import { setPagesLocked } from "../lib/pages"
+import BrowserFrame from "./BrowserFrame"
 
 type Props = {
     project: Project | null
     onClose: () => void
+}
+
+/**
+ * The project's recording when it has one (looping, muted, with a pause button since it runs for
+ * more than a few seconds), otherwise its screenshot. Reduced motion gets the screenshot.
+ */
+function ProjectMedia({ project }: { project: Project }) {
+    const reduce = useReducedMotion()
+    const video = useRef<HTMLVideoElement>(null)
+    const [paused, setPaused] = useState(false)
+    const showVideo = project.video && !reduce
+    const media = "block aspect-[16/10] w-full object-cover object-top"
+
+    const toggle = () => {
+        const v = video.current
+        if (!v) return
+        if (v.paused) void v.play()
+        else v.pause()
+    }
+
+    return (
+        <BrowserFrame
+            url={project.liveUrl}
+            action={
+                showVideo && (
+                    <button
+                        type="button"
+                        onClick={toggle}
+                        aria-label={paused ? "Play the recording" : "Pause the recording"}
+                        className="font-mono text-[10px] text-muted transition-colors hover:text-accent"
+                    >
+                        {paused ? "Play" : "Pause"}
+                    </button>
+                )
+            }
+        >
+            {showVideo ? (
+                <video
+                    ref={video}
+                    src={project.video}
+                    poster={project.image}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    onPlay={() => setPaused(false)}
+                    onPause={() => setPaused(true)}
+                    aria-label={`Screen recording of ${project.title}`}
+                    className={media}
+                />
+            ) : (
+                <img src={project.image} alt={`Screenshot of ${project.title}`} className={media} />
+            )}
+        </BrowserFrame>
+    )
 }
 
 /** Side panel with a project's details. Closes on Esc, backdrop click or the Close button. */
@@ -64,9 +120,7 @@ export default function ProjectModal({ project, onClose }: Props) {
                         </div>
 
                         <div className="px-6 pb-12 md:px-10">
-                            <div className="overflow-hidden rounded-lg border border-line">
-                                <img src={project.image} alt={`Screenshot of ${project.title}`} className="aspect-video w-full object-cover object-top" />
-                            </div>
+                            <ProjectMedia project={project} />
 
                             <p className="mt-8 font-mono text-xs text-accent">{project.context}</p>
                             <h3 id="project-title" className="mt-2 font-wide text-3xl font-extrabold uppercase md:text-4xl">
@@ -83,28 +137,16 @@ export default function ProjectModal({ project, onClose }: Props) {
                                 ))}
                             </ul>
 
-                            {(project.liveUrl || project.repoUrl) && (
+                            {project.liveUrl && (
                                 <div className="mt-10 flex flex-wrap gap-3">
-                                    {project.liveUrl && (
-                                        <a
-                                            href={project.liveUrl}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-ink transition-opacity hover:opacity-85"
-                                        >
-                                            Live demo ↗
-                                        </a>
-                                    )}
-                                    {project.repoUrl && (
-                                        <a
-                                            href={project.repoUrl}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="rounded-full border border-line px-5 py-2.5 text-sm font-semibold transition-colors hover:border-paper"
-                                        >
-                                            Source code ↗
-                                        </a>
-                                    )}
+                                    <a
+                                        href={project.liveUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-ink transition-opacity hover:opacity-85"
+                                    >
+                                        Live demo ↗
+                                    </a>
                                 </div>
                             )}
                         </div>

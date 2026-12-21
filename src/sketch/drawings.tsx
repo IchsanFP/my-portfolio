@@ -153,16 +153,30 @@ const cursorAt = (x: number, y: number) => `M${x} ${y} l0 34 l9 -8 l7 13 l5 -2 l
  * cursor clicks on it. The window's inside is x 160–380, y 348–480. `t` is when its drawing starts.
  */
 const screens: Record<string, (t: number) => { sketch: ReactNode; click: [number, number] }> = {
-    // centred title, a line of text and a button
-    seqDiagramLearn: (t) => ({
+    // hero card: title and two buttons on the left, code → diagram on the right; then the chapters strip
+    sqDiagramLearn: (t) => ({
         sketch: (
             <>
-                <Pen d="M222 382 h96" at={t} w={2.4} dur={0.4} />
-                <Pen d="M190 398 h160 M208 408 h124" at={t + 0.2} w={1} dur={0.5} />
-                <Pen d={pill(238, 424, 64, 18)} at={t + 0.5} w={1.6} dur={0.5} />
+                <Pen d="M172 359 h20 M318 359 h14 M338 359 h14 M358 359 h14" at={t} w={1.2} dur={0.4} />
+                <Pen d={`${box(170, 368, 202, 70)} M272 368 v70`} at={t + 0.1} w={1.2} dur={0.5} />
+                <Pen d="M180 382 h72 M180 392 h64" at={t + 0.3} w={2.4} dur={0.4} />
+                <Pen d="M180 403 h82 M180 409 h68" at={t + 0.45} w={0.9} dur={0.4} />
+                <Shade at={t + 0.7}>
+                    <rect x={180} y={418} width={36} height={11} fill="url(#sk-hatch)" opacity={0.7} />
+                </Shade>
+                <Pen d={`${box(180, 418, 36, 11)} ${box(221, 418, 30, 11)}`} at={t + 0.55} w={1.2} dur={0.4} />
+                {/* code box → arrow → the diagram it draws: two lifelines, a message and its reply */}
+                <Pen d={`${box(280, 386, 36, 34)} M285 394 h22 M285 401 h17 M285 408 h24 M285 415 h14`} at={t + 0.5} w={1} dur={0.5} />
+                <Pen d="M320 403 h8 m-3 -3 l3 3 l-3 3" at={t + 0.75} w={1.2} dur={0.3} accent />
+                <Pen d={`${box(332, 386, 32, 34)} M340 394 v22 M356 394 v22`} at={t + 0.85} w={1} dur={0.4} />
+                <Pen d="M340 401 h16 m-3 -2 l3 2 l-3 2 M356 409 h-16" at={t + 1.05} w={1} dur={0.4} />
+                {/* "new to sequence diagrams?": text, nine chapter boxes, a button */}
+                <Pen d={`${box(170, 446, 202, 24)} M178 455 h52 M178 462 h72`} at={t + 0.9} w={1} dur={0.5} />
+                <Pen d={Array.from({ length: 9 }, (_, i) => box(262 + i * 8, 456, 5, 5)).join(" ")} at={t + 1.1} w={0.9} dur={0.5} />
+                <Pen d={box(338, 452, 26, 12)} at={t + 1.2} w={1.2} dur={0.3} />
             </>
         ),
-        click: [284, 434],
+        click: [198, 424],
     }),
     // title, search bar and a grid of surah cards
     "Al-Quran Online": (t) => ({

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react"
 import type { Project } from "../types"
 import { projects } from "../constants/data"
 import { setPreviewedProject, usePreviewedProject } from "../lib/preview"
+import BrowserFrame from "../components/BrowserFrame"
 import ProjectModal from "../components/ProjectModal"
 import Reveal from "../components/Reveal"
 import Section from "../components/Section"
@@ -18,7 +19,9 @@ function Preview({ project, onOpen }: { project: Project; onOpen: () => void }) 
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.25 }}
             >
-                <img src={project.image} alt="" className="aspect-[16/10] w-full rounded-lg border border-line object-cover object-top" />
+                <BrowserFrame url={project.liveUrl}>
+                    <img src={project.image} alt="" className="block aspect-[16/10] w-full object-cover object-top" />
+                </BrowserFrame>
                 <p className="mt-5 font-mono text-xs text-accent">{project.context}</p>
                 <h3 className="mt-1.5 text-2xl font-bold">{project.title}</h3>
                 <p className="mt-2 text-paper/75">{project.summary}</p>
